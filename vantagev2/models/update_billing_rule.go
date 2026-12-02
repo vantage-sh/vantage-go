@@ -7,20 +7,26 @@ package models
 
 import (
 	"context"
+	"encoding/json"
 
+	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
+	"github.com/go-openapi/validate"
 )
 
-// UpdateBillingRule Update a BillingRule.
+// UpdateBillingRule Update a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 //
 // swagger:model updateBillingRule
 type UpdateBillingRule struct {
 
-	// The credit amount for the BillingRule. Example value: 300
-	Amount float64 `json:"amount,omitempty"`
+	// Whether a monthly insert rule amortizes the costs it reads. Defaults to false. Only monthly insert rules use this setting.
+	Amortize *bool `json:"amortize,omitempty"`
 
-	// Determines if the BillingRule applies to all current and future managed accounts.
+	// The credit amount for the BillingRule. Example value: 300
+	Amount *float64 `json:"amount,omitempty"`
+
+	// Whether the BillingRule applies to all current and future managed accounts. Has no effect when the rule applies to this account's own costs.
 	ApplyToAll bool `json:"apply_to_all"`
 
 	// The category of the BillingRule.
@@ -32,8 +38,28 @@ type UpdateBillingRule struct {
 	// The end date of the BillingRule. ISO 8601 formatted.
 	EndDate string `json:"end_date,omitempty"`
 
+	// Whether a monthly insert rule includes credits in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeCredits *bool `json:"include_credits,omitempty"`
+
+	// Whether a monthly insert rule includes discounts in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeDiscounts *bool `json:"include_discounts,omitempty"`
+
+	// Whether a monthly insert rule includes refunds in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeRefunds *bool `json:"include_refunds,omitempty"`
+
+	// Whether a monthly insert rule includes taxes in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeTax *bool `json:"include_tax,omitempty"`
+
 	// The percentage of the cost shown. Example value: 75.0
-	Percentage float64 `json:"percentage,omitempty"`
+	Percentage *float64 `json:"percentage,omitempty"`
+
+	// Limits an adjustment to costs from one provider. Use the provider key, for example aws, azure, azure_csp, or mongo. Omit it to include every provider. Send an empty string when updating to remove the limit.
+	// Enum: ["aws","azure","gcp","snowflake","databricks","mongo","datadog","fastly","new_relic","opencost","open_ai","oracle","confluent","planetscale","coralogix","kubernetes","custom_provider","github","linode","grafana","clickhouse","temporal","twilio","azure_csp","kubernetes_agent","anthropic","anyscale","cursor","elastic","vercel","redis_cloud","circle_ci","modal","eleven_labs","baseten","cloudflare","fireworks_ai","cartesia","depot","xai","digital_ocean","together_ai","coreweave","devin","openrouter","deepgram","crusoe","sentry_billing","ramp","dynatrace","cockroachdb_cloud","telnyx","zilliz","heroku","launchdarkly","gitlab","scaleway"]
+	Provider string `json:"provider,omitempty"`
+
+	// The dataset for a custom SQL rule. Use costs for Vantage cost data or aws for the raw AWS Cost and Usage Report. When omitted on create, the dataset is taken from the SQL. When a SQL query is updated without a dataset, the table in the query selects it. Inserts are supported for costs only.
+	// Enum: ["aws","costs"]
+	Schema string `json:"schema,omitempty"`
 
 	// The service of the BillingRule.
 	Service string `json:"service,omitempty"`
@@ -44,7 +70,7 @@ type UpdateBillingRule struct {
 	// The start date of the BillingRule. ISO 8601 formatted.
 	StartDate string `json:"start_date,omitempty"`
 
-	// The start period of the BillingRule.
+	// The start period of the BillingRule. DEPRECATED: use start_date instead.
 	StartPeriod string `json:"start_period,omitempty"`
 
 	// The subcategory of the BillingRule.
@@ -56,6 +82,268 @@ type UpdateBillingRule struct {
 
 // Validate validates this update billing rule
 func (m *UpdateBillingRule) Validate(formats strfmt.Registry) error {
+	var res []error
+
+	if err := m.validateProvider(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateSchema(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+var updateBillingRuleTypeProviderPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["aws","azure","gcp","snowflake","databricks","mongo","datadog","fastly","new_relic","opencost","open_ai","oracle","confluent","planetscale","coralogix","kubernetes","custom_provider","github","linode","grafana","clickhouse","temporal","twilio","azure_csp","kubernetes_agent","anthropic","anyscale","cursor","elastic","vercel","redis_cloud","circle_ci","modal","eleven_labs","baseten","cloudflare","fireworks_ai","cartesia","depot","xai","digital_ocean","together_ai","coreweave","devin","openrouter","deepgram","crusoe","sentry_billing","ramp","dynatrace","cockroachdb_cloud","telnyx","zilliz","heroku","launchdarkly","gitlab","scaleway"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateBillingRuleTypeProviderPropEnum = append(updateBillingRuleTypeProviderPropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateBillingRuleProviderAws captures enum value "aws"
+	UpdateBillingRuleProviderAws string = "aws"
+
+	// UpdateBillingRuleProviderAzure captures enum value "azure"
+	UpdateBillingRuleProviderAzure string = "azure"
+
+	// UpdateBillingRuleProviderGcp captures enum value "gcp"
+	UpdateBillingRuleProviderGcp string = "gcp"
+
+	// UpdateBillingRuleProviderSnowflake captures enum value "snowflake"
+	UpdateBillingRuleProviderSnowflake string = "snowflake"
+
+	// UpdateBillingRuleProviderDatabricks captures enum value "databricks"
+	UpdateBillingRuleProviderDatabricks string = "databricks"
+
+	// UpdateBillingRuleProviderMongo captures enum value "mongo"
+	UpdateBillingRuleProviderMongo string = "mongo"
+
+	// UpdateBillingRuleProviderDatadog captures enum value "datadog"
+	UpdateBillingRuleProviderDatadog string = "datadog"
+
+	// UpdateBillingRuleProviderFastly captures enum value "fastly"
+	UpdateBillingRuleProviderFastly string = "fastly"
+
+	// UpdateBillingRuleProviderNewRelic captures enum value "new_relic"
+	UpdateBillingRuleProviderNewRelic string = "new_relic"
+
+	// UpdateBillingRuleProviderOpencost captures enum value "opencost"
+	UpdateBillingRuleProviderOpencost string = "opencost"
+
+	// UpdateBillingRuleProviderOpenAi captures enum value "open_ai"
+	UpdateBillingRuleProviderOpenAi string = "open_ai"
+
+	// UpdateBillingRuleProviderOracle captures enum value "oracle"
+	UpdateBillingRuleProviderOracle string = "oracle"
+
+	// UpdateBillingRuleProviderConfluent captures enum value "confluent"
+	UpdateBillingRuleProviderConfluent string = "confluent"
+
+	// UpdateBillingRuleProviderPlanetscale captures enum value "planetscale"
+	UpdateBillingRuleProviderPlanetscale string = "planetscale"
+
+	// UpdateBillingRuleProviderCoralogix captures enum value "coralogix"
+	UpdateBillingRuleProviderCoralogix string = "coralogix"
+
+	// UpdateBillingRuleProviderKubernetes captures enum value "kubernetes"
+	UpdateBillingRuleProviderKubernetes string = "kubernetes"
+
+	// UpdateBillingRuleProviderCustomProvider captures enum value "custom_provider"
+	UpdateBillingRuleProviderCustomProvider string = "custom_provider"
+
+	// UpdateBillingRuleProviderGithub captures enum value "github"
+	UpdateBillingRuleProviderGithub string = "github"
+
+	// UpdateBillingRuleProviderLinode captures enum value "linode"
+	UpdateBillingRuleProviderLinode string = "linode"
+
+	// UpdateBillingRuleProviderGrafana captures enum value "grafana"
+	UpdateBillingRuleProviderGrafana string = "grafana"
+
+	// UpdateBillingRuleProviderClickhouse captures enum value "clickhouse"
+	UpdateBillingRuleProviderClickhouse string = "clickhouse"
+
+	// UpdateBillingRuleProviderTemporal captures enum value "temporal"
+	UpdateBillingRuleProviderTemporal string = "temporal"
+
+	// UpdateBillingRuleProviderTwilio captures enum value "twilio"
+	UpdateBillingRuleProviderTwilio string = "twilio"
+
+	// UpdateBillingRuleProviderAzureCsp captures enum value "azure_csp"
+	UpdateBillingRuleProviderAzureCsp string = "azure_csp"
+
+	// UpdateBillingRuleProviderKubernetesAgent captures enum value "kubernetes_agent"
+	UpdateBillingRuleProviderKubernetesAgent string = "kubernetes_agent"
+
+	// UpdateBillingRuleProviderAnthropic captures enum value "anthropic"
+	UpdateBillingRuleProviderAnthropic string = "anthropic"
+
+	// UpdateBillingRuleProviderAnyscale captures enum value "anyscale"
+	UpdateBillingRuleProviderAnyscale string = "anyscale"
+
+	// UpdateBillingRuleProviderCursor captures enum value "cursor"
+	UpdateBillingRuleProviderCursor string = "cursor"
+
+	// UpdateBillingRuleProviderElastic captures enum value "elastic"
+	UpdateBillingRuleProviderElastic string = "elastic"
+
+	// UpdateBillingRuleProviderVercel captures enum value "vercel"
+	UpdateBillingRuleProviderVercel string = "vercel"
+
+	// UpdateBillingRuleProviderRedisCloud captures enum value "redis_cloud"
+	UpdateBillingRuleProviderRedisCloud string = "redis_cloud"
+
+	// UpdateBillingRuleProviderCircleCi captures enum value "circle_ci"
+	UpdateBillingRuleProviderCircleCi string = "circle_ci"
+
+	// UpdateBillingRuleProviderModal captures enum value "modal"
+	UpdateBillingRuleProviderModal string = "modal"
+
+	// UpdateBillingRuleProviderElevenLabs captures enum value "eleven_labs"
+	UpdateBillingRuleProviderElevenLabs string = "eleven_labs"
+
+	// UpdateBillingRuleProviderBaseten captures enum value "baseten"
+	UpdateBillingRuleProviderBaseten string = "baseten"
+
+	// UpdateBillingRuleProviderCloudflare captures enum value "cloudflare"
+	UpdateBillingRuleProviderCloudflare string = "cloudflare"
+
+	// UpdateBillingRuleProviderFireworksAi captures enum value "fireworks_ai"
+	UpdateBillingRuleProviderFireworksAi string = "fireworks_ai"
+
+	// UpdateBillingRuleProviderCartesia captures enum value "cartesia"
+	UpdateBillingRuleProviderCartesia string = "cartesia"
+
+	// UpdateBillingRuleProviderDepot captures enum value "depot"
+	UpdateBillingRuleProviderDepot string = "depot"
+
+	// UpdateBillingRuleProviderXai captures enum value "xai"
+	UpdateBillingRuleProviderXai string = "xai"
+
+	// UpdateBillingRuleProviderDigitalOcean captures enum value "digital_ocean"
+	UpdateBillingRuleProviderDigitalOcean string = "digital_ocean"
+
+	// UpdateBillingRuleProviderTogetherAi captures enum value "together_ai"
+	UpdateBillingRuleProviderTogetherAi string = "together_ai"
+
+	// UpdateBillingRuleProviderCoreweave captures enum value "coreweave"
+	UpdateBillingRuleProviderCoreweave string = "coreweave"
+
+	// UpdateBillingRuleProviderDevin captures enum value "devin"
+	UpdateBillingRuleProviderDevin string = "devin"
+
+	// UpdateBillingRuleProviderOpenrouter captures enum value "openrouter"
+	UpdateBillingRuleProviderOpenrouter string = "openrouter"
+
+	// UpdateBillingRuleProviderDeepgram captures enum value "deepgram"
+	UpdateBillingRuleProviderDeepgram string = "deepgram"
+
+	// UpdateBillingRuleProviderCrusoe captures enum value "crusoe"
+	UpdateBillingRuleProviderCrusoe string = "crusoe"
+
+	// UpdateBillingRuleProviderSentryBilling captures enum value "sentry_billing"
+	UpdateBillingRuleProviderSentryBilling string = "sentry_billing"
+
+	// UpdateBillingRuleProviderRamp captures enum value "ramp"
+	UpdateBillingRuleProviderRamp string = "ramp"
+
+	// UpdateBillingRuleProviderDynatrace captures enum value "dynatrace"
+	UpdateBillingRuleProviderDynatrace string = "dynatrace"
+
+	// UpdateBillingRuleProviderCockroachdbCloud captures enum value "cockroachdb_cloud"
+	UpdateBillingRuleProviderCockroachdbCloud string = "cockroachdb_cloud"
+
+	// UpdateBillingRuleProviderTelnyx captures enum value "telnyx"
+	UpdateBillingRuleProviderTelnyx string = "telnyx"
+
+	// UpdateBillingRuleProviderZilliz captures enum value "zilliz"
+	UpdateBillingRuleProviderZilliz string = "zilliz"
+
+	// UpdateBillingRuleProviderHeroku captures enum value "heroku"
+	UpdateBillingRuleProviderHeroku string = "heroku"
+
+	// UpdateBillingRuleProviderLaunchdarkly captures enum value "launchdarkly"
+	UpdateBillingRuleProviderLaunchdarkly string = "launchdarkly"
+
+	// UpdateBillingRuleProviderGitlab captures enum value "gitlab"
+	UpdateBillingRuleProviderGitlab string = "gitlab"
+
+	// UpdateBillingRuleProviderScaleway captures enum value "scaleway"
+	UpdateBillingRuleProviderScaleway string = "scaleway"
+)
+
+// prop value enum
+func (m *UpdateBillingRule) validateProviderEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateBillingRuleTypeProviderPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *UpdateBillingRule) validateProvider(formats strfmt.Registry) error {
+	if swag.IsZero(m.Provider) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateProviderEnum("provider", "body", m.Provider); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var updateBillingRuleTypeSchemaPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["aws","costs"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateBillingRuleTypeSchemaPropEnum = append(updateBillingRuleTypeSchemaPropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateBillingRuleSchemaAws captures enum value "aws"
+	UpdateBillingRuleSchemaAws string = "aws"
+
+	// UpdateBillingRuleSchemaCosts captures enum value "costs"
+	UpdateBillingRuleSchemaCosts string = "costs"
+)
+
+// prop value enum
+func (m *UpdateBillingRule) validateSchemaEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateBillingRuleTypeSchemaPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *UpdateBillingRule) validateSchema(formats strfmt.Registry) error {
+	if swag.IsZero(m.Schema) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateSchemaEnum("schema", "body", m.Schema); err != nil {
+		return err
+	}
+
 	return nil
 }
 

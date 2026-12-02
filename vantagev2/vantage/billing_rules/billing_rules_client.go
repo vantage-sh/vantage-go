@@ -72,7 +72,7 @@ type ClientService interface {
 /*
 CreateBillingRule creates billing rule
 
-Create a BillingRule.
+Create a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 */
 func (a *Client) CreateBillingRule(params *CreateBillingRuleParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*CreateBillingRuleCreated, error) {
 	// TODO: Validate the params before sending
@@ -113,7 +113,7 @@ func (a *Client) CreateBillingRule(params *CreateBillingRuleParams, authInfo run
 /*
 DeleteBillingRule deletes billing rule
 
-Delete a BillingRule.
+Delete a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 */
 func (a *Client) DeleteBillingRule(params *DeleteBillingRuleParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*DeleteBillingRuleNoContent, error) {
 	// TODO: Validate the params before sending
@@ -154,7 +154,7 @@ func (a *Client) DeleteBillingRule(params *DeleteBillingRuleParams, authInfo run
 /*
 GetBillingRule gets billing rule by token
 
-Return a BillingRule.
+Return a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 */
 func (a *Client) GetBillingRule(params *GetBillingRuleParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetBillingRuleOK, error) {
 	// TODO: Validate the params before sending
@@ -195,7 +195,7 @@ func (a *Client) GetBillingRule(params *GetBillingRuleParams, authInfo runtime.C
 /*
 GetBillingRules gets all billing rules
 
-Returns a list of billing rules.
+Returns a list of billing rules. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 */
 func (a *Client) GetBillingRules(params *GetBillingRulesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetBillingRulesOK, error) {
 	// TODO: Validate the params before sending
@@ -236,7 +236,7 @@ func (a *Client) GetBillingRules(params *GetBillingRulesParams, authInfo runtime
 /*
 UpdateBillingRule updates billing rule
 
-Update a BillingRule.
+Update a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 */
 func (a *Client) UpdateBillingRule(params *UpdateBillingRuleParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*UpdateBillingRuleOK, error) {
 	// TODO: Validate the params before sending

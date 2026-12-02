@@ -19,17 +19,21 @@ import (
 // swagger:model BillingRule
 type BillingRule struct {
 
+	// Whether a monthly insert rule amortizes the costs it reads. Defaults to false. Only monthly insert rules use this setting.
+	// Example: false
+	Amortize *bool `json:"amortize,omitempty"`
+
 	// The amount for the BillingRule (Charge).
 	// Example: 5000.25
 	Amount *string `json:"amount,omitempty"`
 
-	// Whether the BillingRule applies to all future managed accounts.
+	// Whether the BillingRule applies to all future managed accounts. False when the rule applies to this account's own costs.
 	// Example: true
 	// Required: true
 	ApplyToAll *bool `json:"apply_to_all"`
 
 	// The category for the BillingRule (Charge).
-	// Example: MSP Fee
+	// Example: Support Fee
 	Category *string `json:"category,omitempty"`
 
 	// The charge type for the BillingRule.
@@ -50,9 +54,33 @@ type BillingRule struct {
 	// Example: 2024-06-28T00:00:00Z
 	EndDate *string `json:"end_date,omitempty"`
 
+	// Whether a monthly insert rule includes credits in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	// Example: true
+	IncludeCredits *bool `json:"include_credits,omitempty"`
+
+	// Whether a monthly insert rule includes discounts in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	// Example: true
+	IncludeDiscounts *bool `json:"include_discounts,omitempty"`
+
+	// Whether a monthly insert rule includes refunds in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	// Example: true
+	IncludeRefunds *bool `json:"include_refunds,omitempty"`
+
+	// Whether a monthly insert rule includes taxes in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	// Example: true
+	IncludeTax *bool `json:"include_tax,omitempty"`
+
 	// The percentage of the cost shown for the BillingRule (Adjustment).
 	// Example: 75.0
 	Percentage *string `json:"percentage,omitempty"`
+
+	// The provider an adjustment is limited to, for example aws, azure, azure_csp, or mongo. Empty when the adjustment includes every provider.
+	// Example: aws
+	Provider *string `json:"provider,omitempty"`
+
+	// The dataset for a custom SQL BillingRule. costs is Vantage cost data. aws is the raw AWS Cost and Usage Report.
+	// Example: costs
+	Schema *string `json:"schema,omitempty"`
 
 	// The service for the BillingRule (Charge).
 	// Example: AWS Cloudfront
