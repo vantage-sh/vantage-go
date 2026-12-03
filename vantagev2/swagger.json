@@ -2285,7 +2285,7 @@
     "/billing_rules": {
       "get": {
         "summary": "Get all billing rules",
-        "description": "Returns a list of billing rules.",
+        "description": "Returns a list of billing rules. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.",
         "produces": [
           "application/json"
         ],
@@ -2341,6 +2341,12 @@
                 ]
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Errors"
+            }
           }
         },
         "tags": [
@@ -2350,7 +2356,7 @@
       },
       "post": {
         "summary": "Create billing rule",
-        "description": "Create a BillingRule.",
+        "description": "Create a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.",
         "produces": [
           "application/json"
         ],
@@ -2400,6 +2406,12 @@
             "schema": {
               "$ref": "#/definitions/Errors"
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Errors"
+            }
           }
         },
         "tags": [
@@ -2411,7 +2423,7 @@
     "/billing_rules/{billing_rule_token}": {
       "get": {
         "summary": "Get billing rule by token",
-        "description": "Return a BillingRule.",
+        "description": "Return a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.",
         "produces": [
           "application/json"
         ],
@@ -2447,6 +2459,12 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Errors"
+            }
+          },
           "404": {
             "description": "NotFound",
             "schema": {
@@ -2461,7 +2479,7 @@
       },
       "put": {
         "summary": "Update billing rule",
-        "description": "Update a BillingRule.",
+        "description": "Update a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.",
         "produces": [
           "application/json"
         ],
@@ -2516,6 +2534,12 @@
               "$ref": "#/definitions/Errors"
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Errors"
+            }
+          },
           "404": {
             "description": "NotFound",
             "schema": {
@@ -2530,7 +2554,7 @@
       },
       "delete": {
         "summary": "Delete billing rule",
-        "description": "Delete a BillingRule.",
+        "description": "Delete a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.",
         "produces": [
           "application/json"
         ],
@@ -2554,6 +2578,12 @@
             "description": "",
             "schema": {
               "$ref": "#/definitions/BillingRule"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Errors"
             }
           },
           "404": {
@@ -3938,6 +3968,79 @@
         "operationId": "deleteBusinessMetricValues"
       }
     },
+    "/business_metrics/{business_metric_token}/ranked_values": {
+      "get": {
+        "description": "Get monthly business metric values for the highest-total labels in a date range",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start_date",
+            "description": "First date to include (YYYY-MM-DD).",
+            "type": "string",
+            "format": "date",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "end_date",
+            "description": "Last date to include (YYYY-MM-DD), within 12 calendar months of the start month.",
+            "type": "string",
+            "format": "date",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "top_labels",
+            "description": "Number of labels ranked by their sum over the period. Monthly totals include every label.",
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100,
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "business_metric_token",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get monthly business metric values for the highest-total labels in a date range",
+            "schema": {
+              "$ref": "#/definitions/RankedBusinessMetricValues"
+            }
+          },
+          "400": {
+            "description": "BadRequest",
+            "schema": {
+              "$ref": "#/definitions/Errors"
+            }
+          },
+          "404": {
+            "description": "NotFound",
+            "schema": {
+              "$ref": "#/definitions/Errors"
+            }
+          }
+        },
+        "tags": [
+          "BusinessMetrics"
+        ],
+        "operationId": "getRankedBusinessMetricValues"
+      }
+    },
     "/business_metrics/{business_metric_token}/forecasted_values": {
       "get": {
         "summary": "Get business metric forecasted values",
@@ -4854,7 +4957,7 @@
     "/cost_provider_accounts": {
       "get": {
         "summary": "Get all cost provider accounts",
-        "description": "List CostProviderAccounts available in a given Workspace. When policy-based filtering is enabled, restricted callers only see accounts with policy-visible imported cost data from the first day of the previous calendar month through today, inclusive.",
+        "description": "List CostProviderAccounts available in a given Workspace. Callers with restricted cost access only see accounts with policy-visible imported cost data from the first day of the previous calendar month through today, inclusive.",
         "produces": [
           "application/json"
         ],
@@ -4923,7 +5026,13 @@
               "ramp",
               "dynatrace",
               "cockroachdb_cloud",
-              "telnyx"
+              "telnyx",
+              "zilliz",
+              "heroku",
+              "launchdarkly",
+              "gitlab",
+              "scaleway",
+              "applied_compute"
             ],
             "required": false
           },
@@ -5010,6 +5119,7 @@
             "description": "The amount of results to return. The maximum is 1000.",
             "type": "integer",
             "format": "int32",
+            "minimum": 1,
             "required": false
           },
           {
@@ -5542,6 +5652,12 @@
               "dynatrace",
               "cockroachdb_cloud",
               "telnyx",
+              "zilliz",
+              "heroku",
+              "launchdarkly",
+              "gitlab",
+              "scaleway",
+              "applied_compute",
               "all"
             ],
             "required": false
@@ -7901,7 +8017,13 @@
               "ramp",
               "dynatrace",
               "cockroachdb_cloud",
-              "telnyx"
+              "telnyx",
+              "zilliz",
+              "heroku",
+              "launchdarkly",
+              "gitlab",
+              "scaleway",
+              "applied_compute"
             ],
             "required": false,
             "x-example": "aws"
@@ -9272,7 +9394,13 @@
               "ramp",
               "dynatrace",
               "cockroachdb_cloud",
-              "telnyx"
+              "telnyx",
+              "zilliz",
+              "heroku",
+              "launchdarkly",
+              "gitlab",
+              "scaleway",
+              "applied_compute"
             ],
             "required": false
           },
@@ -12908,7 +13036,8 @@
                 "gcp",
                 "azure",
                 "kubernetes",
-                "datadog"
+                "datadog",
+                "anthropic"
               ]
             },
             "required": false
@@ -13030,7 +13159,8 @@
               "gcp",
               "azure",
               "kubernetes",
-              "datadog"
+              "datadog",
+              "anthropic"
             ],
             "required": false
           }
@@ -13334,7 +13464,8 @@
                 "gcp",
                 "azure",
                 "kubernetes",
-                "datadog"
+                "datadog",
+                "anthropic"
               ]
             },
             "required": false
@@ -16251,7 +16382,13 @@
                 "ramp",
                 "dynatrace",
                 "cockroachdb_cloud",
-                "telnyx"
+                "telnyx",
+                "zilliz",
+                "heroku",
+                "launchdarkly",
+                "gitlab",
+                "scaleway",
+                "applied_compute"
               ]
             },
             "required": false
@@ -16500,7 +16637,13 @@
                 "ramp",
                 "dynatrace",
                 "cockroachdb_cloud",
-                "telnyx"
+                "telnyx",
+                "zilliz",
+                "heroku",
+                "launchdarkly",
+                "gitlab",
+                "scaleway",
+                "applied_compute"
               ]
             },
             "required": false
@@ -21555,7 +21698,7 @@
           "type": "boolean",
           "example": true,
           "x-nullable": true,
-          "description": "Whether the BillingRule applies to all future managed accounts."
+          "description": "Whether the BillingRule applies to all future managed accounts. False when the rule applies to this account's own costs."
         },
         "created_by_token": {
           "type": "string",
@@ -21577,7 +21720,7 @@
         },
         "category": {
           "type": "string",
-          "example": "MSP Fee",
+          "example": "Support Fee",
           "x-nullable": true,
           "description": "The category for the BillingRule (Charge)."
         },
@@ -21586,6 +21729,12 @@
           "example": "75.0",
           "x-nullable": true,
           "description": "The percentage of the cost shown for the BillingRule (Adjustment)."
+        },
+        "provider": {
+          "type": "string",
+          "example": "aws",
+          "x-nullable": true,
+          "description": "The provider an adjustment is limited to, for example aws, azure, azure_csp, or mongo. Empty when the adjustment includes every provider."
         },
         "charge_type": {
           "type": "string",
@@ -21616,6 +21765,42 @@
           "example": "UPDATE costs SET costs.amount = costs.amount * 0.95",
           "x-nullable": true,
           "description": "The SQL query for the BillingRule (Custom)."
+        },
+        "schema": {
+          "type": "string",
+          "example": "costs",
+          "x-nullable": true,
+          "description": "The dataset for a custom SQL BillingRule. costs is Vantage cost data. aws is the raw AWS Cost and Usage Report."
+        },
+        "include_credits": {
+          "type": "boolean",
+          "example": true,
+          "x-nullable": true,
+          "description": "Whether a monthly insert rule includes credits in the costs it reads. Defaults to true. Only monthly insert rules use this setting."
+        },
+        "include_discounts": {
+          "type": "boolean",
+          "example": true,
+          "x-nullable": true,
+          "description": "Whether a monthly insert rule includes discounts in the costs it reads. Defaults to true. Only monthly insert rules use this setting."
+        },
+        "include_refunds": {
+          "type": "boolean",
+          "example": true,
+          "x-nullable": true,
+          "description": "Whether a monthly insert rule includes refunds in the costs it reads. Defaults to true. Only monthly insert rules use this setting."
+        },
+        "include_tax": {
+          "type": "boolean",
+          "example": true,
+          "x-nullable": true,
+          "description": "Whether a monthly insert rule includes taxes in the costs it reads. Defaults to true. Only monthly insert rules use this setting."
+        },
+        "amortize": {
+          "type": "boolean",
+          "example": false,
+          "x-nullable": true,
+          "description": "Whether a monthly insert rule amortizes the costs it reads. Defaults to false. Only monthly insert rules use this setting."
         }
       },
       "required": [
@@ -21660,7 +21845,7 @@
         },
         "apply_to_all": {
           "type": "boolean",
-          "description": "Determines if the BillingRule applies to all current and future managed accounts."
+          "description": "Whether the BillingRule applies to all current and future managed accounts. Has no effect when the rule applies to this account's own costs."
         },
         "charge_type": {
           "type": "string",
@@ -21670,6 +21855,71 @@
           "type": "number",
           "format": "double",
           "description": "The percentage of the cost shown. Required for Adjustment rules. Example value: 75.0"
+        },
+        "provider": {
+          "type": "string",
+          "description": "Limits an adjustment to costs from one provider. Use the provider key, for example aws, azure, azure_csp, or mongo. Omit it to include every provider. Send an empty string when updating to remove the limit.",
+          "enum": [
+            "aws",
+            "azure",
+            "gcp",
+            "snowflake",
+            "databricks",
+            "mongo",
+            "datadog",
+            "fastly",
+            "new_relic",
+            "opencost",
+            "open_ai",
+            "oracle",
+            "confluent",
+            "planetscale",
+            "coralogix",
+            "kubernetes",
+            "custom_provider",
+            "github",
+            "linode",
+            "grafana",
+            "clickhouse",
+            "temporal",
+            "twilio",
+            "azure_csp",
+            "kubernetes_agent",
+            "anthropic",
+            "anyscale",
+            "cursor",
+            "elastic",
+            "vercel",
+            "redis_cloud",
+            "circle_ci",
+            "modal",
+            "eleven_labs",
+            "baseten",
+            "cloudflare",
+            "fireworks_ai",
+            "cartesia",
+            "depot",
+            "xai",
+            "digital_ocean",
+            "together_ai",
+            "coreweave",
+            "devin",
+            "openrouter",
+            "deepgram",
+            "crusoe",
+            "sentry_billing",
+            "ramp",
+            "dynatrace",
+            "cockroachdb_cloud",
+            "telnyx",
+            "zilliz",
+            "heroku",
+            "launchdarkly",
+            "gitlab",
+            "scaleway",
+            "applied_compute"
+          ],
+          "x-omitempty": true
         },
         "service": {
           "type": "string",
@@ -21691,70 +21941,227 @@
         "sql_query": {
           "type": "string",
           "description": "The SQL query for the BillingRule. Required for Custom rules. Example value: UPDATE costs SET costs.amount = costs.amount * 0.95"
+        },
+        "schema": {
+          "type": "string",
+          "description": "The dataset for a custom SQL rule. Use costs for Vantage cost data or aws for the raw AWS Cost and Usage Report. When omitted on create, the dataset is taken from the SQL. When a SQL query is updated without a dataset, the table in the query selects it. Inserts are supported for costs only.",
+          "enum": [
+            "aws",
+            "costs"
+          ],
+          "x-omitempty": true
+        },
+        "include_credits": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes credits in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "include_discounts": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes discounts in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "include_refunds": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes refunds in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "include_tax": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes taxes in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "amortize": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule amortizes the costs it reads. Defaults to false. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
         }
       },
       "required": [
         "type",
-        "title"
+        "title",
+        "sql_query"
       ],
-      "description": "Create a BillingRule."
+      "description": "Create a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role."
     },
     "updateBillingRule": {
       "type": "object",
       "properties": {
         "title": {
           "type": "string",
-          "description": "The title of the BillingRule."
+          "description": "The title of the BillingRule.",
+          "x-omitempty": true
         },
         "charge_type": {
           "type": "string",
-          "description": "The charge type of the BillingRule."
+          "description": "The charge type of the BillingRule.",
+          "x-omitempty": true
         },
         "percentage": {
           "type": "number",
           "format": "double",
-          "description": "The percentage of the cost shown. Example value: 75.0"
+          "description": "The percentage of the cost shown. Example value: 75.0",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "provider": {
+          "type": "string",
+          "description": "Limits an adjustment to costs from one provider. Use the provider key, for example aws, azure, azure_csp, or mongo. Omit it to include every provider. Send an empty string when updating to remove the limit.",
+          "enum": [
+            "aws",
+            "azure",
+            "gcp",
+            "snowflake",
+            "databricks",
+            "mongo",
+            "datadog",
+            "fastly",
+            "new_relic",
+            "opencost",
+            "open_ai",
+            "oracle",
+            "confluent",
+            "planetscale",
+            "coralogix",
+            "kubernetes",
+            "custom_provider",
+            "github",
+            "linode",
+            "grafana",
+            "clickhouse",
+            "temporal",
+            "twilio",
+            "azure_csp",
+            "kubernetes_agent",
+            "anthropic",
+            "anyscale",
+            "cursor",
+            "elastic",
+            "vercel",
+            "redis_cloud",
+            "circle_ci",
+            "modal",
+            "eleven_labs",
+            "baseten",
+            "cloudflare",
+            "fireworks_ai",
+            "cartesia",
+            "depot",
+            "xai",
+            "digital_ocean",
+            "together_ai",
+            "coreweave",
+            "devin",
+            "openrouter",
+            "deepgram",
+            "crusoe",
+            "sentry_billing",
+            "ramp",
+            "dynatrace",
+            "cockroachdb_cloud",
+            "telnyx",
+            "zilliz",
+            "heroku",
+            "launchdarkly",
+            "gitlab",
+            "scaleway",
+            "applied_compute"
+          ],
+          "x-omitempty": true
         },
         "service": {
           "type": "string",
-          "description": "The service of the BillingRule."
+          "description": "The service of the BillingRule.",
+          "x-omitempty": true
         },
         "category": {
           "type": "string",
-          "description": "The category of the BillingRule."
+          "description": "The category of the BillingRule.",
+          "x-omitempty": true
         },
         "sub_category": {
           "type": "string",
-          "description": "The subcategory of the BillingRule."
+          "description": "The subcategory of the BillingRule.",
+          "x-omitempty": true
         },
         "start_period": {
           "type": "string",
-          "description": "The start period of the BillingRule."
+          "description": "The start period of the BillingRule. DEPRECATED: use start_date instead.",
+          "x-omitempty": true
         },
         "amount": {
           "type": "number",
           "format": "double",
-          "description": "The credit amount for the BillingRule. Example value: 300"
+          "description": "The credit amount for the BillingRule. Example value: 300",
+          "x-nullable": true,
+          "x-omitempty": true
         },
         "start_date": {
           "type": "string",
-          "description": "The start date of the BillingRule. ISO 8601 formatted."
+          "description": "The start date of the BillingRule. ISO 8601 formatted.",
+          "x-omitempty": true
         },
         "end_date": {
           "type": "string",
-          "description": "The end date of the BillingRule. ISO 8601 formatted."
+          "description": "The end date of the BillingRule. ISO 8601 formatted.",
+          "x-omitempty": true
         },
         "apply_to_all": {
           "type": "boolean",
-          "description": "Determines if the BillingRule applies to all current and future managed accounts.",
+          "description": "Whether the BillingRule applies to all current and future managed accounts. Has no effect when the rule applies to this account's own costs.",
           "x-omitempty": false
         },
         "sql_query": {
           "type": "string",
-          "description": "The SQL query of the BillingRule."
+          "description": "The SQL query of the BillingRule.",
+          "x-omitempty": true
+        },
+        "schema": {
+          "type": "string",
+          "description": "The dataset for a custom SQL rule. Use costs for Vantage cost data or aws for the raw AWS Cost and Usage Report. When omitted on create, the dataset is taken from the SQL. When a SQL query is updated without a dataset, the table in the query selects it. Inserts are supported for costs only.",
+          "enum": [
+            "aws",
+            "costs"
+          ],
+          "x-omitempty": true
+        },
+        "include_credits": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes credits in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "include_discounts": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes discounts in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "include_refunds": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes refunds in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "include_tax": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule includes taxes in the costs it reads. Defaults to true. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
+        },
+        "amortize": {
+          "type": "boolean",
+          "description": "Whether a monthly insert rule amortizes the costs it reads. Defaults to false. Only monthly insert rules use this setting.",
+          "x-nullable": true,
+          "x-omitempty": true
         }
       },
-      "description": "Update a BillingRule."
+      "description": "Update a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role."
     },
     "BudgetAlerts": {
       "type": "object",
@@ -22852,6 +23259,60 @@
         "amount"
       ]
     },
+    "RankedBusinessMetricValues": {
+      "type": "object",
+      "properties": {
+        "months": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": false,
+          "description": "Months with data, in chronological order (YYYY-MM-01)."
+        },
+        "monthly_totals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": false,
+          "description": "Sums across every label, in months order."
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RankedBusinessMetricSeries"
+          }
+        }
+      },
+      "required": [
+        "months",
+        "monthly_totals",
+        "series"
+      ],
+      "description": "RankedBusinessMetricValues model"
+    },
+    "RankedBusinessMetricSeries": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "x-nullable": false
+        },
+        "amounts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": false,
+          "description": "Monthly sums in months order. A missing value contributes zero."
+        }
+      },
+      "required": [
+        "label",
+        "amounts"
+      ]
+    },
     "createBusinessMetric": {
       "type": "object",
       "properties": {
@@ -23020,6 +23481,7 @@
             },
             "dimensions": {
               "type": "array",
+              "description": "Each dimension needs a name and a value.",
               "items": {
                 "type": "object",
                 "properties": {
@@ -23290,6 +23752,7 @@
             },
             "dimensions": {
               "type": "array",
+              "description": "Each dimension needs a name and a value.",
               "items": {
                 "type": "object",
                 "properties": {
@@ -24345,6 +24808,12 @@
             "dynatrace",
             "cockroachdb_cloud",
             "telnyx",
+            "zilliz",
+            "heroku",
+            "launchdarkly",
+            "gitlab",
+            "scaleway",
+            "applied_compute",
             "all"
           ],
           "x-nullable": false,
@@ -25278,7 +25747,13 @@
             "ramp",
             "dynatrace",
             "cockroachdb_cloud",
-            "telnyx"
+            "telnyx",
+            "zilliz",
+            "heroku",
+            "launchdarkly",
+            "gitlab",
+            "scaleway",
+            "applied_compute"
           ],
           "x-nullable": true,
           "description": "The cost provider which incurred the cost."
@@ -28235,7 +28710,7 @@
         },
         "organization_id": {
           "type": "string",
-          "description": "Claude Enterprise organization UUID, used when enterprise_analytics is true. Defaults to the organization of the API key."
+          "description": "Claude Enterprise organization UUID from Claude.ai settings, used when enterprise_analytics is true. It must be the ID of the organization the API key belongs to, and it can differ from the Claude Console organization ID. If omitted, Vantage uses the organization ID for the key."
         }
       },
       "required": [
@@ -30116,7 +30591,7 @@
         "provider_account_id": {
           "type": "string",
           "x-nullable": true,
-          "description": "The account ID of the provider. For Azure, this is the subscription ID."
+          "description": "The account ID of the provider. For Azure, this is the subscription ID. For Anthropic, this is the Claude Enterprise organization ID."
         },
         "description": {
           "type": "string",
@@ -32895,7 +33370,7 @@
         },
         "backfill_until": {
           "type": "string",
-          "example": "2026-05-01",
+          "example": "2026-06-01",
           "x-nullable": false,
           "description": "The earliest month VirtualTagConfig should be backfilled to."
         },

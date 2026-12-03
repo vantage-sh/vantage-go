@@ -101,6 +101,8 @@ type ClientService interface {
 
 	GetBusinessMetrics(params *GetBusinessMetricsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetBusinessMetricsOK, error)
 
+	GetRankedBusinessMetricValues(params *GetRankedBusinessMetricValuesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetRankedBusinessMetricValuesOK, error)
+
 	UpdateBusinessMetric(params *UpdateBusinessMetricParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*UpdateBusinessMetricOK, error)
 
 	UpdateBusinessMetricValuesCSV(params *UpdateBusinessMetricValuesCSVParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*UpdateBusinessMetricValuesCSVOK, error)
@@ -433,6 +435,45 @@ func (a *Client) GetBusinessMetrics(params *GetBusinessMetricsParams, authInfo r
 	// unexpected success response
 	// safeguard: normally, absent a default response, unknown success responses return an error above: so this is a codegen issue
 	msg := fmt.Sprintf("unexpected success response for getBusinessMetrics: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+GetRankedBusinessMetricValues Get monthly business metric values for the highest-total labels in a date range
+*/
+func (a *Client) GetRankedBusinessMetricValues(params *GetRankedBusinessMetricValuesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetRankedBusinessMetricValuesOK, error) {
+	// TODO: Validate the params before sending
+	if params == nil {
+		params = NewGetRankedBusinessMetricValuesParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "getRankedBusinessMetricValues",
+		Method:             "GET",
+		PathPattern:        "/business_metrics/{business_metric_token}/ranked_values",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &GetRankedBusinessMetricValuesReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+	success, ok := result.(*GetRankedBusinessMetricValuesOK)
+	if ok {
+		return success, nil
+	}
+	// unexpected success response
+	// safeguard: normally, absent a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for getRankedBusinessMetricValues: API contract not enforced by server. Client expected to get an error, but got: %T", result)
 	panic(msg)
 }
 

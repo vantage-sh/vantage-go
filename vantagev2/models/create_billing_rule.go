@@ -15,15 +15,18 @@ import (
 	"github.com/go-openapi/validate"
 )
 
-// CreateBillingRule Create a BillingRule.
+// CreateBillingRule Create a BillingRule. MSP rules apply to managed accounts. Rules on any other account apply to that account's own costs. Managed accounts cannot manage billing rules. Requires the Owner, Integration Owner, or Manager role.
 //
 // swagger:model createBillingRule
 type CreateBillingRule struct {
 
+	// Whether a monthly insert rule amortizes the costs it reads. Defaults to false. Only monthly insert rules use this setting.
+	Amortize *bool `json:"amortize,omitempty"`
+
 	// The amount for the BillingRule. Required for Charge and Credit rules. Example value: 300
 	Amount float64 `json:"amount,omitempty"`
 
-	// Determines if the BillingRule applies to all current and future managed accounts.
+	// Whether the BillingRule applies to all current and future managed accounts. Has no effect when the rule applies to this account's own costs.
 	ApplyToAll bool `json:"apply_to_all,omitempty"`
 
 	// The category of the BillingRule. Required for Charge and Credit rules.
@@ -35,14 +38,35 @@ type CreateBillingRule struct {
 	// The end date of the BillingRule. ISO 8601 formatted.
 	EndDate string `json:"end_date,omitempty"`
 
+	// Whether a monthly insert rule includes credits in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeCredits *bool `json:"include_credits,omitempty"`
+
+	// Whether a monthly insert rule includes discounts in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeDiscounts *bool `json:"include_discounts,omitempty"`
+
+	// Whether a monthly insert rule includes refunds in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeRefunds *bool `json:"include_refunds,omitempty"`
+
+	// Whether a monthly insert rule includes taxes in the costs it reads. Defaults to true. Only monthly insert rules use this setting.
+	IncludeTax *bool `json:"include_tax,omitempty"`
+
 	// The percentage of the cost shown. Required for Adjustment rules. Example value: 75.0
 	Percentage float64 `json:"percentage,omitempty"`
+
+	// Limits an adjustment to costs from one provider. Use the provider key, for example aws, azure, azure_csp, or mongo. Omit it to include every provider. Send an empty string when updating to remove the limit.
+	// Enum: ["aws","azure","gcp","snowflake","databricks","mongo","datadog","fastly","new_relic","opencost","open_ai","oracle","confluent","planetscale","coralogix","kubernetes","custom_provider","github","linode","grafana","clickhouse","temporal","twilio","azure_csp","kubernetes_agent","anthropic","anyscale","cursor","elastic","vercel","redis_cloud","circle_ci","modal","eleven_labs","baseten","cloudflare","fireworks_ai","cartesia","depot","xai","digital_ocean","together_ai","coreweave","devin","openrouter","deepgram","crusoe","sentry_billing","ramp","dynatrace","cockroachdb_cloud","telnyx","zilliz","heroku","launchdarkly","gitlab","scaleway","applied_compute"]
+	Provider string `json:"provider,omitempty"`
+
+	// The dataset for a custom SQL rule. Use costs for Vantage cost data or aws for the raw AWS Cost and Usage Report. When omitted on create, the dataset is taken from the SQL. When a SQL query is updated without a dataset, the table in the query selects it. Inserts are supported for costs only.
+	// Enum: ["aws","costs"]
+	Schema string `json:"schema,omitempty"`
 
 	// The service of the BillingRule. Required for Charge and Credit rules.
 	Service string `json:"service,omitempty"`
 
 	// The SQL query for the BillingRule. Required for Custom rules. Example value: UPDATE costs SET costs.amount = costs.amount * 0.95
-	SQLQuery string `json:"sql_query,omitempty"`
+	// Required: true
+	SQLQuery *string `json:"sql_query"`
 
 	// The start date of the BillingRule. ISO 8601 formatted.
 	StartDate string `json:"start_date,omitempty"`
@@ -67,6 +91,18 @@ type CreateBillingRule struct {
 func (m *CreateBillingRule) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateProvider(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateSchema(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateSQLQuery(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateTitle(formats); err != nil {
 		res = append(res, err)
 	}
@@ -78,6 +114,267 @@ func (m *CreateBillingRule) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+var createBillingRuleTypeProviderPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["aws","azure","gcp","snowflake","databricks","mongo","datadog","fastly","new_relic","opencost","open_ai","oracle","confluent","planetscale","coralogix","kubernetes","custom_provider","github","linode","grafana","clickhouse","temporal","twilio","azure_csp","kubernetes_agent","anthropic","anyscale","cursor","elastic","vercel","redis_cloud","circle_ci","modal","eleven_labs","baseten","cloudflare","fireworks_ai","cartesia","depot","xai","digital_ocean","together_ai","coreweave","devin","openrouter","deepgram","crusoe","sentry_billing","ramp","dynatrace","cockroachdb_cloud","telnyx","zilliz","heroku","launchdarkly","gitlab","scaleway","applied_compute"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		createBillingRuleTypeProviderPropEnum = append(createBillingRuleTypeProviderPropEnum, v)
+	}
+}
+
+const (
+
+	// CreateBillingRuleProviderAws captures enum value "aws"
+	CreateBillingRuleProviderAws string = "aws"
+
+	// CreateBillingRuleProviderAzure captures enum value "azure"
+	CreateBillingRuleProviderAzure string = "azure"
+
+	// CreateBillingRuleProviderGcp captures enum value "gcp"
+	CreateBillingRuleProviderGcp string = "gcp"
+
+	// CreateBillingRuleProviderSnowflake captures enum value "snowflake"
+	CreateBillingRuleProviderSnowflake string = "snowflake"
+
+	// CreateBillingRuleProviderDatabricks captures enum value "databricks"
+	CreateBillingRuleProviderDatabricks string = "databricks"
+
+	// CreateBillingRuleProviderMongo captures enum value "mongo"
+	CreateBillingRuleProviderMongo string = "mongo"
+
+	// CreateBillingRuleProviderDatadog captures enum value "datadog"
+	CreateBillingRuleProviderDatadog string = "datadog"
+
+	// CreateBillingRuleProviderFastly captures enum value "fastly"
+	CreateBillingRuleProviderFastly string = "fastly"
+
+	// CreateBillingRuleProviderNewRelic captures enum value "new_relic"
+	CreateBillingRuleProviderNewRelic string = "new_relic"
+
+	// CreateBillingRuleProviderOpencost captures enum value "opencost"
+	CreateBillingRuleProviderOpencost string = "opencost"
+
+	// CreateBillingRuleProviderOpenAi captures enum value "open_ai"
+	CreateBillingRuleProviderOpenAi string = "open_ai"
+
+	// CreateBillingRuleProviderOracle captures enum value "oracle"
+	CreateBillingRuleProviderOracle string = "oracle"
+
+	// CreateBillingRuleProviderConfluent captures enum value "confluent"
+	CreateBillingRuleProviderConfluent string = "confluent"
+
+	// CreateBillingRuleProviderPlanetscale captures enum value "planetscale"
+	CreateBillingRuleProviderPlanetscale string = "planetscale"
+
+	// CreateBillingRuleProviderCoralogix captures enum value "coralogix"
+	CreateBillingRuleProviderCoralogix string = "coralogix"
+
+	// CreateBillingRuleProviderKubernetes captures enum value "kubernetes"
+	CreateBillingRuleProviderKubernetes string = "kubernetes"
+
+	// CreateBillingRuleProviderCustomProvider captures enum value "custom_provider"
+	CreateBillingRuleProviderCustomProvider string = "custom_provider"
+
+	// CreateBillingRuleProviderGithub captures enum value "github"
+	CreateBillingRuleProviderGithub string = "github"
+
+	// CreateBillingRuleProviderLinode captures enum value "linode"
+	CreateBillingRuleProviderLinode string = "linode"
+
+	// CreateBillingRuleProviderGrafana captures enum value "grafana"
+	CreateBillingRuleProviderGrafana string = "grafana"
+
+	// CreateBillingRuleProviderClickhouse captures enum value "clickhouse"
+	CreateBillingRuleProviderClickhouse string = "clickhouse"
+
+	// CreateBillingRuleProviderTemporal captures enum value "temporal"
+	CreateBillingRuleProviderTemporal string = "temporal"
+
+	// CreateBillingRuleProviderTwilio captures enum value "twilio"
+	CreateBillingRuleProviderTwilio string = "twilio"
+
+	// CreateBillingRuleProviderAzureCsp captures enum value "azure_csp"
+	CreateBillingRuleProviderAzureCsp string = "azure_csp"
+
+	// CreateBillingRuleProviderKubernetesAgent captures enum value "kubernetes_agent"
+	CreateBillingRuleProviderKubernetesAgent string = "kubernetes_agent"
+
+	// CreateBillingRuleProviderAnthropic captures enum value "anthropic"
+	CreateBillingRuleProviderAnthropic string = "anthropic"
+
+	// CreateBillingRuleProviderAnyscale captures enum value "anyscale"
+	CreateBillingRuleProviderAnyscale string = "anyscale"
+
+	// CreateBillingRuleProviderCursor captures enum value "cursor"
+	CreateBillingRuleProviderCursor string = "cursor"
+
+	// CreateBillingRuleProviderElastic captures enum value "elastic"
+	CreateBillingRuleProviderElastic string = "elastic"
+
+	// CreateBillingRuleProviderVercel captures enum value "vercel"
+	CreateBillingRuleProviderVercel string = "vercel"
+
+	// CreateBillingRuleProviderRedisCloud captures enum value "redis_cloud"
+	CreateBillingRuleProviderRedisCloud string = "redis_cloud"
+
+	// CreateBillingRuleProviderCircleCi captures enum value "circle_ci"
+	CreateBillingRuleProviderCircleCi string = "circle_ci"
+
+	// CreateBillingRuleProviderModal captures enum value "modal"
+	CreateBillingRuleProviderModal string = "modal"
+
+	// CreateBillingRuleProviderElevenLabs captures enum value "eleven_labs"
+	CreateBillingRuleProviderElevenLabs string = "eleven_labs"
+
+	// CreateBillingRuleProviderBaseten captures enum value "baseten"
+	CreateBillingRuleProviderBaseten string = "baseten"
+
+	// CreateBillingRuleProviderCloudflare captures enum value "cloudflare"
+	CreateBillingRuleProviderCloudflare string = "cloudflare"
+
+	// CreateBillingRuleProviderFireworksAi captures enum value "fireworks_ai"
+	CreateBillingRuleProviderFireworksAi string = "fireworks_ai"
+
+	// CreateBillingRuleProviderCartesia captures enum value "cartesia"
+	CreateBillingRuleProviderCartesia string = "cartesia"
+
+	// CreateBillingRuleProviderDepot captures enum value "depot"
+	CreateBillingRuleProviderDepot string = "depot"
+
+	// CreateBillingRuleProviderXai captures enum value "xai"
+	CreateBillingRuleProviderXai string = "xai"
+
+	// CreateBillingRuleProviderDigitalOcean captures enum value "digital_ocean"
+	CreateBillingRuleProviderDigitalOcean string = "digital_ocean"
+
+	// CreateBillingRuleProviderTogetherAi captures enum value "together_ai"
+	CreateBillingRuleProviderTogetherAi string = "together_ai"
+
+	// CreateBillingRuleProviderCoreweave captures enum value "coreweave"
+	CreateBillingRuleProviderCoreweave string = "coreweave"
+
+	// CreateBillingRuleProviderDevin captures enum value "devin"
+	CreateBillingRuleProviderDevin string = "devin"
+
+	// CreateBillingRuleProviderOpenrouter captures enum value "openrouter"
+	CreateBillingRuleProviderOpenrouter string = "openrouter"
+
+	// CreateBillingRuleProviderDeepgram captures enum value "deepgram"
+	CreateBillingRuleProviderDeepgram string = "deepgram"
+
+	// CreateBillingRuleProviderCrusoe captures enum value "crusoe"
+	CreateBillingRuleProviderCrusoe string = "crusoe"
+
+	// CreateBillingRuleProviderSentryBilling captures enum value "sentry_billing"
+	CreateBillingRuleProviderSentryBilling string = "sentry_billing"
+
+	// CreateBillingRuleProviderRamp captures enum value "ramp"
+	CreateBillingRuleProviderRamp string = "ramp"
+
+	// CreateBillingRuleProviderDynatrace captures enum value "dynatrace"
+	CreateBillingRuleProviderDynatrace string = "dynatrace"
+
+	// CreateBillingRuleProviderCockroachdbCloud captures enum value "cockroachdb_cloud"
+	CreateBillingRuleProviderCockroachdbCloud string = "cockroachdb_cloud"
+
+	// CreateBillingRuleProviderTelnyx captures enum value "telnyx"
+	CreateBillingRuleProviderTelnyx string = "telnyx"
+
+	// CreateBillingRuleProviderZilliz captures enum value "zilliz"
+	CreateBillingRuleProviderZilliz string = "zilliz"
+
+	// CreateBillingRuleProviderHeroku captures enum value "heroku"
+	CreateBillingRuleProviderHeroku string = "heroku"
+
+	// CreateBillingRuleProviderLaunchdarkly captures enum value "launchdarkly"
+	CreateBillingRuleProviderLaunchdarkly string = "launchdarkly"
+
+	// CreateBillingRuleProviderGitlab captures enum value "gitlab"
+	CreateBillingRuleProviderGitlab string = "gitlab"
+
+	// CreateBillingRuleProviderScaleway captures enum value "scaleway"
+	CreateBillingRuleProviderScaleway string = "scaleway"
+
+	// CreateBillingRuleProviderAppliedCompute captures enum value "applied_compute"
+	CreateBillingRuleProviderAppliedCompute string = "applied_compute"
+)
+
+// prop value enum
+func (m *CreateBillingRule) validateProviderEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, createBillingRuleTypeProviderPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *CreateBillingRule) validateProvider(formats strfmt.Registry) error {
+	if swag.IsZero(m.Provider) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateProviderEnum("provider", "body", m.Provider); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var createBillingRuleTypeSchemaPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["aws","costs"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		createBillingRuleTypeSchemaPropEnum = append(createBillingRuleTypeSchemaPropEnum, v)
+	}
+}
+
+const (
+
+	// CreateBillingRuleSchemaAws captures enum value "aws"
+	CreateBillingRuleSchemaAws string = "aws"
+
+	// CreateBillingRuleSchemaCosts captures enum value "costs"
+	CreateBillingRuleSchemaCosts string = "costs"
+)
+
+// prop value enum
+func (m *CreateBillingRule) validateSchemaEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, createBillingRuleTypeSchemaPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *CreateBillingRule) validateSchema(formats strfmt.Registry) error {
+	if swag.IsZero(m.Schema) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateSchemaEnum("schema", "body", m.Schema); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *CreateBillingRule) validateSQLQuery(formats strfmt.Registry) error {
+
+	if err := validate.Required("sql_query", "body", m.SQLQuery); err != nil {
+		return err
+	}
+
 	return nil
 }
 

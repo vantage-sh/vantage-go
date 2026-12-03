@@ -36,6 +36,12 @@ func (o *CreateBillingRuleReader) ReadResponse(response runtime.ClientResponse, 
 			return nil, err
 		}
 		return nil, result
+	case 403:
+		result := NewCreateBillingRuleForbidden()
+		if err := result.readResponse(response, consumer, o.formats); err != nil {
+			return nil, err
+		}
+		return nil, result
 	default:
 		return nil, runtime.NewAPIError("[POST /billing_rules] createBillingRule", response, response.Code())
 	}
@@ -170,6 +176,76 @@ func (o *CreateBillingRuleBadRequest) GetPayload() *models.Errors {
 }
 
 func (o *CreateBillingRuleBadRequest) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
+
+	o.Payload = new(models.Errors)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
+		return err
+	}
+
+	return nil
+}
+
+// NewCreateBillingRuleForbidden creates a CreateBillingRuleForbidden with default headers values
+func NewCreateBillingRuleForbidden() *CreateBillingRuleForbidden {
+	return &CreateBillingRuleForbidden{}
+}
+
+/*
+CreateBillingRuleForbidden describes a response with status code 403, with default header values.
+
+Forbidden
+*/
+type CreateBillingRuleForbidden struct {
+	Payload *models.Errors
+}
+
+// IsSuccess returns true when this create billing rule forbidden response has a 2xx status code
+func (o *CreateBillingRuleForbidden) IsSuccess() bool {
+	return false
+}
+
+// IsRedirect returns true when this create billing rule forbidden response has a 3xx status code
+func (o *CreateBillingRuleForbidden) IsRedirect() bool {
+	return false
+}
+
+// IsClientError returns true when this create billing rule forbidden response has a 4xx status code
+func (o *CreateBillingRuleForbidden) IsClientError() bool {
+	return true
+}
+
+// IsServerError returns true when this create billing rule forbidden response has a 5xx status code
+func (o *CreateBillingRuleForbidden) IsServerError() bool {
+	return false
+}
+
+// IsCode returns true when this create billing rule forbidden response a status code equal to that given
+func (o *CreateBillingRuleForbidden) IsCode(code int) bool {
+	return code == 403
+}
+
+// Code gets the status code for the create billing rule forbidden response
+func (o *CreateBillingRuleForbidden) Code() int {
+	return 403
+}
+
+func (o *CreateBillingRuleForbidden) Error() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[POST /billing_rules][%d] createBillingRuleForbidden %s", 403, payload)
+}
+
+func (o *CreateBillingRuleForbidden) String() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[POST /billing_rules][%d] createBillingRuleForbidden %s", 403, payload)
+}
+
+func (o *CreateBillingRuleForbidden) GetPayload() *models.Errors {
+	return o.Payload
+}
+
+func (o *CreateBillingRuleForbidden) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(models.Errors)
 
