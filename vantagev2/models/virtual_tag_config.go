@@ -21,7 +21,7 @@ import (
 type VirtualTagConfig struct {
 
 	// The earliest month VirtualTagConfig should be backfilled to.
-	// Example: 2026-05-01
+	// Example: 2026-06-01
 	// Required: true
 	BackfillUntil string `json:"backfill_until"`
 
