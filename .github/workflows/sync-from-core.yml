@@ -36,9 +36,8 @@ jobs:
           go-version-file: go.mod
 
       - name: Install go-swagger
-        env:
-          GO_SWAGGER_VERSION: v0.31.0
         run: |
+          GO_SWAGGER_VERSION=$(cat .go-swagger-version)
           wget -q "https://github.com/go-swagger/go-swagger/releases/download/${GO_SWAGGER_VERSION}/swagger_linux_amd64"
           chmod +x swagger_linux_amd64
           sudo mv swagger_linux_amd64 /usr/local/bin/swagger
