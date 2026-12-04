@@ -36,6 +36,12 @@ func (o *UpdateBillingRuleReader) ReadResponse(response runtime.ClientResponse, 
 			return nil, err
 		}
 		return nil, result
+	case 403:
+		result := NewUpdateBillingRuleForbidden()
+		if err := result.readResponse(response, consumer, o.formats); err != nil {
+			return nil, err
+		}
+		return nil, result
 	case 404:
 		result := NewUpdateBillingRuleNotFound()
 		if err := result.readResponse(response, consumer, o.formats); err != nil {
@@ -176,6 +182,76 @@ func (o *UpdateBillingRuleBadRequest) GetPayload() *models.Errors {
 }
 
 func (o *UpdateBillingRuleBadRequest) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
+
+	o.Payload = new(models.Errors)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
+		return err
+	}
+
+	return nil
+}
+
+// NewUpdateBillingRuleForbidden creates a UpdateBillingRuleForbidden with default headers values
+func NewUpdateBillingRuleForbidden() *UpdateBillingRuleForbidden {
+	return &UpdateBillingRuleForbidden{}
+}
+
+/*
+UpdateBillingRuleForbidden describes a response with status code 403, with default header values.
+
+Forbidden
+*/
+type UpdateBillingRuleForbidden struct {
+	Payload *models.Errors
+}
+
+// IsSuccess returns true when this update billing rule forbidden response has a 2xx status code
+func (o *UpdateBillingRuleForbidden) IsSuccess() bool {
+	return false
+}
+
+// IsRedirect returns true when this update billing rule forbidden response has a 3xx status code
+func (o *UpdateBillingRuleForbidden) IsRedirect() bool {
+	return false
+}
+
+// IsClientError returns true when this update billing rule forbidden response has a 4xx status code
+func (o *UpdateBillingRuleForbidden) IsClientError() bool {
+	return true
+}
+
+// IsServerError returns true when this update billing rule forbidden response has a 5xx status code
+func (o *UpdateBillingRuleForbidden) IsServerError() bool {
+	return false
+}
+
+// IsCode returns true when this update billing rule forbidden response a status code equal to that given
+func (o *UpdateBillingRuleForbidden) IsCode(code int) bool {
+	return code == 403
+}
+
+// Code gets the status code for the update billing rule forbidden response
+func (o *UpdateBillingRuleForbidden) Code() int {
+	return 403
+}
+
+func (o *UpdateBillingRuleForbidden) Error() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[PUT /billing_rules/{billing_rule_token}][%d] updateBillingRuleForbidden %s", 403, payload)
+}
+
+func (o *UpdateBillingRuleForbidden) String() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[PUT /billing_rules/{billing_rule_token}][%d] updateBillingRuleForbidden %s", 403, payload)
+}
+
+func (o *UpdateBillingRuleForbidden) GetPayload() *models.Errors {
+	return o.Payload
+}
+
+func (o *UpdateBillingRuleForbidden) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(models.Errors)
 

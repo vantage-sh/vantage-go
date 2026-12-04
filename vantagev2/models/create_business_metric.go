@@ -614,7 +614,7 @@ func (m *CreateBusinessMetricClickhouseMetricFields) UnmarshalBinary(b []byte) e
 // swagger:model CreateBusinessMetricCloudwatchFields
 type CreateBusinessMetricCloudwatchFields struct {
 
-	// dimensions
+	// Each dimension needs a name and a value.
 	Dimensions []*CreateBusinessMetricCloudwatchFieldsDimensionsItems0 `json:"dimensions"`
 
 	// Integration token for the account from which you would like to fetch metrics.
