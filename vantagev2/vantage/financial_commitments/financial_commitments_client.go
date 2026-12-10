@@ -62,9 +62,9 @@ type ClientService interface {
 }
 
 /*
-GetFinancialCommitments gets all financial commitments
+GetFinancialCommitments lists financial commitments
 
-Return all FinancialCommitments.
+Return financial commitments from workspaces the caller can access. AWS commitments are limited to accounts assigned to each workspace.
 */
 func (a *Client) GetFinancialCommitments(params *GetFinancialCommitmentsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetFinancialCommitmentsOK, error) {
 	// TODO: Validate the params before sending

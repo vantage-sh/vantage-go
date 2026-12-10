@@ -30,7 +30,7 @@ type UpdateCustomCalculation struct {
 	// Enum: ["ratio","percent","per-n"]
 	DisplayAs string `json:"display_as,omitempty"`
 
-	// The complete replacement VQL filters and usage units used by the calculation. A usage unit is a string, a non-empty array of equivalent unit names, or null for costs. Arrays sum usage without converting units.
+	// The complete replacement VQL filters and usage units used by the calculation. A usage unit is a string, a non-empty array of equivalent unit names, or null for costs. Use :vantage:tokens as a string or singleton list for normalized token usage. Other lists sum literal units without conversion.
 	Filter *CustomCalculationFilter `json:"filter,omitempty"`
 
 	// The operation applied to the filtered cost or usage data. Defaults to sum when creating a calculation.
@@ -40,7 +40,7 @@ type UpdateCustomCalculation struct {
 	// The title of the Custom Calculation.
 	Title string `json:"title,omitempty"`
 
-	// The integer unit scale of the calculation. Send null to reset to 1. Defaults to 1 on create; omit on update to leave unchanged.
+	// The integer unit scale of the calculation. For a ratio with one normalized token operand, the scale applies to that operand. Send null to reset to 1. Defaults to 1 on create; omit on update to leave unchanged.
 	UnitScale *int32 `json:"unit_scale,omitempty"`
 }
 
