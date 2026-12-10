@@ -37,7 +37,7 @@ type CustomCalculation struct {
 	// Enum: ["ratio","percent","per-n"]
 	DisplayAs string `json:"display_as"`
 
-	// The VQL filters and usage units used by the calculation. A usage unit is a string, a non-empty array of equivalent unit names, or null for costs. Arrays sum usage without converting units.
+	// The VQL filters and usage units used by the calculation. A usage unit is a string, a non-empty array of equivalent unit names, or null for costs. Use :vantage:tokens as a string or singleton list for normalized token usage. Other lists sum literal units without conversion.
 	// Required: true
 	Filter *CustomCalculationFilter `json:"filter"`
 

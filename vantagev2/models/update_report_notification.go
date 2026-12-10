@@ -7,9 +7,12 @@ package models
 
 import (
 	"context"
+	"encoding/json"
 
+	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
+	"github.com/go-openapi/validate"
 )
 
 // UpdateReportNotification Update a ReportNotification.
@@ -20,27 +23,123 @@ type UpdateReportNotification struct {
 	// The type of change the ReportNotification is tracking. Possible values: percentage, dollars.
 	Change string `json:"change,omitempty"`
 
+	// Choose two_day_delay or include partial costs with current_day when the workspace allows them.
+	// Enum: ["two_day_delay","current_day"]
+	CostCutoff string `json:"cost_cutoff,omitempty"`
+
 	// The CostReport token.
 	CostReportToken string `json:"cost_report_token,omitempty"`
+
+	// Send day for weekly notifications, from Sunday (0) through Saturday (6).
+	// Enum: [0,1,2,3,4,5,6]
+	DayOfWeek *int32 `json:"day_of_week,omitempty"`
 
 	// The frequency the ReportNotification is sent. Possible values: daily, weekly, monthly.
 	Frequency string `json:"frequency,omitempty"`
 
 	// The Slack or Microsoft Teams channels that receive the notification.
-	RecipientChannels []string `json:"recipient_channels"`
+	RecipientChannels []string `json:"recipient_channels,omitempty"`
 
 	// Email addresses that receive the notification. Must be organization users, on the account's SSO domain, or an approved third-party service address.
-	RecipientEmails []string `json:"recipient_emails"`
+	RecipientEmails []string `json:"recipient_emails,omitempty"`
 
 	// The title of the ReportNotification.
 	Title string `json:"title,omitempty"`
 
 	// The Users that receive the notification.
-	UserTokens []string `json:"user_tokens"`
+	UserTokens []string `json:"user_tokens,omitempty"`
 }
 
 // Validate validates this update report notification
 func (m *UpdateReportNotification) Validate(formats strfmt.Registry) error {
+	var res []error
+
+	if err := m.validateCostCutoff(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDayOfWeek(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+var updateReportNotificationTypeCostCutoffPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["two_day_delay","current_day"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateReportNotificationTypeCostCutoffPropEnum = append(updateReportNotificationTypeCostCutoffPropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateReportNotificationCostCutoffTwoDayDelay captures enum value "two_day_delay"
+	UpdateReportNotificationCostCutoffTwoDayDelay string = "two_day_delay"
+
+	// UpdateReportNotificationCostCutoffCurrentDay captures enum value "current_day"
+	UpdateReportNotificationCostCutoffCurrentDay string = "current_day"
+)
+
+// prop value enum
+func (m *UpdateReportNotification) validateCostCutoffEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateReportNotificationTypeCostCutoffPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *UpdateReportNotification) validateCostCutoff(formats strfmt.Registry) error {
+	if swag.IsZero(m.CostCutoff) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateCostCutoffEnum("cost_cutoff", "body", m.CostCutoff); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var updateReportNotificationTypeDayOfWeekPropEnum []interface{}
+
+func init() {
+	var res []int32
+	if err := json.Unmarshal([]byte(`[0,1,2,3,4,5,6]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateReportNotificationTypeDayOfWeekPropEnum = append(updateReportNotificationTypeDayOfWeekPropEnum, v)
+	}
+}
+
+// prop value enum
+func (m *UpdateReportNotification) validateDayOfWeekEnum(path, location string, value int32) error {
+	if err := validate.EnumCase(path, location, value, updateReportNotificationTypeDayOfWeekPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *UpdateReportNotification) validateDayOfWeek(formats strfmt.Registry) error {
+	if swag.IsZero(m.DayOfWeek) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateDayOfWeekEnum("day_of_week", "body", *m.DayOfWeek); err != nil {
+		return err
+	}
+
 	return nil
 }
 

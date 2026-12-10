@@ -7,6 +7,7 @@ package models
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
@@ -23,9 +24,17 @@ type CreateReportNotification struct {
 	// Required: true
 	Change *string `json:"change"`
 
+	// Defaults to two_day_delay. Choose current_day to include partial costs when the workspace allows them.
+	// Enum: ["two_day_delay","current_day"]
+	CostCutoff string `json:"cost_cutoff,omitempty"`
+
 	// The CostReport token.
 	// Required: true
 	CostReportToken *string `json:"cost_report_token"`
+
+	// Send day for weekly notifications, from Sunday (0) through Saturday (6). Defaults to Monday (1).
+	// Enum: [0,1,2,3,4,5,6]
+	DayOfWeek int32 `json:"day_of_week,omitempty"`
 
 	// The frequency the ReportNotification is sent. Possible values: daily, weekly, monthly.
 	// Required: true
@@ -56,7 +65,15 @@ func (m *CreateReportNotification) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateCostCutoff(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateCostReportToken(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDayOfWeek(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -83,9 +100,84 @@ func (m *CreateReportNotification) validateChange(formats strfmt.Registry) error
 	return nil
 }
 
+var createReportNotificationTypeCostCutoffPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["two_day_delay","current_day"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		createReportNotificationTypeCostCutoffPropEnum = append(createReportNotificationTypeCostCutoffPropEnum, v)
+	}
+}
+
+const (
+
+	// CreateReportNotificationCostCutoffTwoDayDelay captures enum value "two_day_delay"
+	CreateReportNotificationCostCutoffTwoDayDelay string = "two_day_delay"
+
+	// CreateReportNotificationCostCutoffCurrentDay captures enum value "current_day"
+	CreateReportNotificationCostCutoffCurrentDay string = "current_day"
+)
+
+// prop value enum
+func (m *CreateReportNotification) validateCostCutoffEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, createReportNotificationTypeCostCutoffPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *CreateReportNotification) validateCostCutoff(formats strfmt.Registry) error {
+	if swag.IsZero(m.CostCutoff) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateCostCutoffEnum("cost_cutoff", "body", m.CostCutoff); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *CreateReportNotification) validateCostReportToken(formats strfmt.Registry) error {
 
 	if err := validate.Required("cost_report_token", "body", m.CostReportToken); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var createReportNotificationTypeDayOfWeekPropEnum []interface{}
+
+func init() {
+	var res []int32
+	if err := json.Unmarshal([]byte(`[0,1,2,3,4,5,6]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		createReportNotificationTypeDayOfWeekPropEnum = append(createReportNotificationTypeDayOfWeekPropEnum, v)
+	}
+}
+
+// prop value enum
+func (m *CreateReportNotification) validateDayOfWeekEnum(path, location string, value int32) error {
+	if err := validate.EnumCase(path, location, value, createReportNotificationTypeDayOfWeekPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *CreateReportNotification) validateDayOfWeek(formats strfmt.Registry) error {
+	if swag.IsZero(m.DayOfWeek) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateDayOfWeekEnum("day_of_week", "body", m.DayOfWeek); err != nil {
 		return err
 	}
 

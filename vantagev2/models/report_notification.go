@@ -26,10 +26,20 @@ type ReportNotification struct {
 	// Enum: ["percentage","dollars"]
 	Change string `json:"change"`
 
+	// The selected cost cutoff. The workspace enforces a two-day delay when current-day costs are disabled.
+	// Example: two_day_delay
+	// Required: true
+	// Enum: ["two_day_delay","current_day"]
+	CostCutoff string `json:"cost_cutoff"`
+
 	// The token for a CostReport the ReportNotification is applied to.
 	// Example: rprt_abcd1234
 	// Required: true
 	CostReportToken string `json:"cost_report_token"`
+
+	// Send day for weekly notifications, from Sunday (0) through Saturday (6).
+	// Example: 1
+	DayOfWeek *int32 `json:"day_of_week,omitempty"`
 
 	// The frequency the ReportNotification is sent.
 	// Example: weekly
@@ -64,6 +74,10 @@ func (m *ReportNotification) Validate(formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.validateChange(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateCostCutoff(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -138,6 +152,49 @@ func (m *ReportNotification) validateChange(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateChangeEnum("change", "body", m.Change); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var reportNotificationTypeCostCutoffPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["two_day_delay","current_day"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		reportNotificationTypeCostCutoffPropEnum = append(reportNotificationTypeCostCutoffPropEnum, v)
+	}
+}
+
+const (
+
+	// ReportNotificationCostCutoffTwoDayDelay captures enum value "two_day_delay"
+	ReportNotificationCostCutoffTwoDayDelay string = "two_day_delay"
+
+	// ReportNotificationCostCutoffCurrentDay captures enum value "current_day"
+	ReportNotificationCostCutoffCurrentDay string = "current_day"
+)
+
+// prop value enum
+func (m *ReportNotification) validateCostCutoffEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, reportNotificationTypeCostCutoffPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *ReportNotification) validateCostCutoff(formats strfmt.Registry) error {
+
+	if err := validate.RequiredString("cost_cutoff", "body", m.CostCutoff); err != nil {
+		return err
+	}
+
+	// value enum
+	if err := m.validateCostCutoffEnum("cost_cutoff", "body", m.CostCutoff); err != nil {
 		return err
 	}
 

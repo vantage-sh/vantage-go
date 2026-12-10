@@ -37,6 +37,10 @@ type Workspace struct {
 	// Required: true
 	ExchangeRateDate string `json:"exchange_rate_date"`
 
+	// Whether cost reports include partial current-day costs. When disabled, all cost report notifications in the workspace use a two-day delay.
+	// Required: true
+	IncludeCurrentDayCosts bool `json:"include_current_day_costs"`
+
 	// The name of the Workspace.
 	// Example: Acme Corp.
 	// Required: true
@@ -64,6 +68,10 @@ func (m *Workspace) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateExchangeRateDate(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateIncludeCurrentDayCosts(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -111,6 +119,15 @@ func (m *Workspace) validateEnableCurrencyConversion(formats strfmt.Registry) er
 func (m *Workspace) validateExchangeRateDate(formats strfmt.Registry) error {
 
 	if err := validate.RequiredString("exchange_rate_date", "body", m.ExchangeRateDate); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *Workspace) validateIncludeCurrentDayCosts(formats strfmt.Registry) error {
+
+	if err := validate.Required("include_current_day_costs", "body", bool(m.IncludeCurrentDayCosts)); err != nil {
 		return err
 	}
 

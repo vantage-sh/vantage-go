@@ -30,6 +30,9 @@ type CreateWorkspace struct {
 	// Enum: ["daily_rate","end_of_billing_period_rate"]
 	ExchangeRateDate *string `json:"exchange_rate_date,omitempty"`
 
+	// Include partial current-day costs in cost reports.
+	IncludeCurrentDayCosts bool `json:"include_current_day_costs,omitempty"`
+
 	// Name of the workspace.
 	// Required: true
 	Name *string `json:"name"`
