@@ -42,12 +42,6 @@ func (o *CreateCustomCalculationReader) ReadResponse(response runtime.ClientResp
 			return nil, err
 		}
 		return nil, result
-	case 404:
-		result := NewCreateCustomCalculationNotFound()
-		if err := result.readResponse(response, consumer, o.formats); err != nil {
-			return nil, err
-		}
-		return nil, result
 	case 422:
 		result := NewCreateCustomCalculationUnprocessableEntity()
 		if err := result.readResponse(response, consumer, o.formats); err != nil {
@@ -258,76 +252,6 @@ func (o *CreateCustomCalculationForbidden) GetPayload() *models.Errors {
 }
 
 func (o *CreateCustomCalculationForbidden) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
-
-	o.Payload = new(models.Errors)
-
-	// response payload
-	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
-		return err
-	}
-
-	return nil
-}
-
-// NewCreateCustomCalculationNotFound creates a CreateCustomCalculationNotFound with default headers values
-func NewCreateCustomCalculationNotFound() *CreateCustomCalculationNotFound {
-	return &CreateCustomCalculationNotFound{}
-}
-
-/*
-CreateCustomCalculationNotFound describes a response with status code 404, with default header values.
-
-NotFound
-*/
-type CreateCustomCalculationNotFound struct {
-	Payload *models.Errors
-}
-
-// IsSuccess returns true when this create custom calculation not found response has a 2xx status code
-func (o *CreateCustomCalculationNotFound) IsSuccess() bool {
-	return false
-}
-
-// IsRedirect returns true when this create custom calculation not found response has a 3xx status code
-func (o *CreateCustomCalculationNotFound) IsRedirect() bool {
-	return false
-}
-
-// IsClientError returns true when this create custom calculation not found response has a 4xx status code
-func (o *CreateCustomCalculationNotFound) IsClientError() bool {
-	return true
-}
-
-// IsServerError returns true when this create custom calculation not found response has a 5xx status code
-func (o *CreateCustomCalculationNotFound) IsServerError() bool {
-	return false
-}
-
-// IsCode returns true when this create custom calculation not found response a status code equal to that given
-func (o *CreateCustomCalculationNotFound) IsCode(code int) bool {
-	return code == 404
-}
-
-// Code gets the status code for the create custom calculation not found response
-func (o *CreateCustomCalculationNotFound) Code() int {
-	return 404
-}
-
-func (o *CreateCustomCalculationNotFound) Error() string {
-	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /custom_calculations][%d] createCustomCalculationNotFound %s", 404, payload)
-}
-
-func (o *CreateCustomCalculationNotFound) String() string {
-	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /custom_calculations][%d] createCustomCalculationNotFound %s", 404, payload)
-}
-
-func (o *CreateCustomCalculationNotFound) GetPayload() *models.Errors {
-	return o.Payload
-}
-
-func (o *CreateCustomCalculationNotFound) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(models.Errors)
 

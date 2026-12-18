@@ -29,13 +29,13 @@ type CustomCalculationFilter struct {
 	// The calculation operation. Use filter and usage_unit for aggregate operations, or the numerator and denominator fields for division.
 	Type *string `json:"type,omitempty"`
 
-	// A usage unit, a non-empty array of equivalent unit names, or null for costs. Omission also selects costs. Arrays sum usage without converting units.
+	// A usage unit, a non-empty array of equivalent unit names, or null for costs. Omission also selects costs. Use :vantage:tokens as a string or singleton list for normalized token usage. Other lists sum literal units without conversion.
 	UsageUnit interface{} `json:"usage_unit,omitempty"`
 
-	// A usage unit, a non-empty array of equivalent unit names, or null for costs. Omission also selects costs. Arrays sum usage without converting units.
+	// A usage unit, a non-empty array of equivalent unit names, or null for costs. Omission also selects costs. Use :vantage:tokens as a string or singleton list for normalized token usage. Other lists sum literal units without conversion.
 	UsageUnitDenominator interface{} `json:"usage_unit_denominator,omitempty"`
 
-	// A usage unit, a non-empty array of equivalent unit names, or null for costs. Omission also selects costs. Arrays sum usage without converting units.
+	// A usage unit, a non-empty array of equivalent unit names, or null for costs. Omission also selects costs. Use :vantage:tokens as a string or singleton list for normalized token usage. Other lists sum literal units without conversion.
 	UsageUnitNumerator interface{} `json:"usage_unit_numerator,omitempty"`
 }
 

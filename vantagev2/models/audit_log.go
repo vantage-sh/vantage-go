@@ -62,7 +62,7 @@ type AuditLog struct {
 	// Required: true
 	UnchangedValues interface{} `json:"unchanged_values"`
 
-	// The name of the user who performed the action.
+	// The name of the user or team that performed the action.
 	User *string `json:"user,omitempty"`
 
 	// The name of the workspace associated with the audit log.
