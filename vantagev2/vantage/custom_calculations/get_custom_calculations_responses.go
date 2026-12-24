@@ -36,12 +36,6 @@ func (o *GetCustomCalculationsReader) ReadResponse(response runtime.ClientRespon
 			return nil, err
 		}
 		return nil, result
-	case 404:
-		result := NewGetCustomCalculationsNotFound()
-		if err := result.readResponse(response, consumer, o.formats); err != nil {
-			return nil, err
-		}
-		return nil, result
 	default:
 		return nil, runtime.NewAPIError("[GET /custom_calculations] getCustomCalculations", response, response.Code())
 	}
@@ -176,76 +170,6 @@ func (o *GetCustomCalculationsForbidden) GetPayload() *models.Errors {
 }
 
 func (o *GetCustomCalculationsForbidden) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
-
-	o.Payload = new(models.Errors)
-
-	// response payload
-	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
-		return err
-	}
-
-	return nil
-}
-
-// NewGetCustomCalculationsNotFound creates a GetCustomCalculationsNotFound with default headers values
-func NewGetCustomCalculationsNotFound() *GetCustomCalculationsNotFound {
-	return &GetCustomCalculationsNotFound{}
-}
-
-/*
-GetCustomCalculationsNotFound describes a response with status code 404, with default header values.
-
-NotFound
-*/
-type GetCustomCalculationsNotFound struct {
-	Payload *models.Errors
-}
-
-// IsSuccess returns true when this get custom calculations not found response has a 2xx status code
-func (o *GetCustomCalculationsNotFound) IsSuccess() bool {
-	return false
-}
-
-// IsRedirect returns true when this get custom calculations not found response has a 3xx status code
-func (o *GetCustomCalculationsNotFound) IsRedirect() bool {
-	return false
-}
-
-// IsClientError returns true when this get custom calculations not found response has a 4xx status code
-func (o *GetCustomCalculationsNotFound) IsClientError() bool {
-	return true
-}
-
-// IsServerError returns true when this get custom calculations not found response has a 5xx status code
-func (o *GetCustomCalculationsNotFound) IsServerError() bool {
-	return false
-}
-
-// IsCode returns true when this get custom calculations not found response a status code equal to that given
-func (o *GetCustomCalculationsNotFound) IsCode(code int) bool {
-	return code == 404
-}
-
-// Code gets the status code for the get custom calculations not found response
-func (o *GetCustomCalculationsNotFound) Code() int {
-	return 404
-}
-
-func (o *GetCustomCalculationsNotFound) Error() string {
-	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /custom_calculations][%d] getCustomCalculationsNotFound %s", 404, payload)
-}
-
-func (o *GetCustomCalculationsNotFound) String() string {
-	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /custom_calculations][%d] getCustomCalculationsNotFound %s", 404, payload)
-}
-
-func (o *GetCustomCalculationsNotFound) GetPayload() *models.Errors {
-	return o.Payload
-}
-
-func (o *GetCustomCalculationsNotFound) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(models.Errors)
 

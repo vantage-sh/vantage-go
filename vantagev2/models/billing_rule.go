@@ -45,7 +45,7 @@ type BillingRule struct {
 	// Required: true
 	CreatedAt string `json:"created_at"`
 
-	// The token of the Creator of the BillingRule.
+	// The creator's token, or an empty string if the creator is unavailable.
 	// Example: usr_1234
 	// Required: true
 	CreatedByToken string `json:"created_by_token"`
