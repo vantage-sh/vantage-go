@@ -24,11 +24,11 @@ type DataExportManifest struct {
 	// Required: true
 	CompletedAt *string `json:"completed_at"`
 
-	// files
+	// Temporary download links. Each request returns new links that work until `valid_until`.
 	// Required: true
 	Files []string `json:"files"`
 
-	// valid until
+	// When the links in `files` stop working. Request the data export again for new links.
 	// Example: 2025-03-20T12:00:00Z
 	// Required: true
 	ValidUntil *string `json:"valid_until"`

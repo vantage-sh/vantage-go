@@ -10,6 +10,8 @@ import (
 	httptransport "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
 
+	"github.com/vantage-sh/vantage-go/vantagev2/vantage/a_i_usage"
+	"github.com/vantage-sh/vantage-go/vantagev2/vantage/a_i_usage_reports"
 	"github.com/vantage-sh/vantage-go/vantagev2/vantage/access_grants"
 	"github.com/vantage-sh/vantage-go/vantagev2/vantage/access_policies"
 	"github.com/vantage-sh/vantage-go/vantagev2/vantage/annotations"
@@ -109,6 +111,8 @@ func New(transport runtime.ClientTransport, formats strfmt.Registry) *Vantage {
 
 	cli := new(Vantage)
 	cli.Transport = transport
+	cli.AiUsage = a_i_usage.New(transport, formats)
+	cli.AiUsageReports = a_i_usage_reports.New(transport, formats)
 	cli.AccessGrants = access_grants.New(transport, formats)
 	cli.AccessPolicies = access_policies.New(transport, formats)
 	cli.Annotations = annotations.New(transport, formats)
@@ -208,6 +212,10 @@ func (cfg *TransportConfig) WithSchemes(schemes []string) *TransportConfig {
 
 // Vantage is a client for vantage
 type Vantage struct {
+	AiUsage a_i_usage.ClientService
+
+	AiUsageReports a_i_usage_reports.ClientService
+
 	AccessGrants access_grants.ClientService
 
 	AccessPolicies access_policies.ClientService
@@ -324,6 +332,8 @@ type Vantage struct {
 // SetTransport changes the transport on the client and all its subresources
 func (c *Vantage) SetTransport(transport runtime.ClientTransport) {
 	c.Transport = transport
+	c.AiUsage.SetTransport(transport)
+	c.AiUsageReports.SetTransport(transport)
 	c.AccessGrants.SetTransport(transport)
 	c.AccessPolicies.SetTransport(transport)
 	c.Annotations.SetTransport(transport)

@@ -48,6 +48,12 @@ func (o *CreateCostExportReader) ReadResponse(response runtime.ClientResponse, c
 			return nil, err
 		}
 		return nil, result
+	case 422:
+		result := NewCreateCostExportUnprocessableEntity()
+		if err := result.readResponse(response, consumer, o.formats); err != nil {
+			return nil, err
+		}
+		return nil, result
 	default:
 		return nil, runtime.NewAPIError("[POST /costs/data_exports] createCostExport", response, response.Code())
 	}
@@ -308,6 +314,76 @@ func (o *CreateCostExportNotFound) GetPayload() *models.Errors {
 }
 
 func (o *CreateCostExportNotFound) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
+
+	o.Payload = new(models.Errors)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
+		return err
+	}
+
+	return nil
+}
+
+// NewCreateCostExportUnprocessableEntity creates a CreateCostExportUnprocessableEntity with default headers values
+func NewCreateCostExportUnprocessableEntity() *CreateCostExportUnprocessableEntity {
+	return &CreateCostExportUnprocessableEntity{}
+}
+
+/*
+CreateCostExportUnprocessableEntity describes a response with status code 422, with default header values.
+
+UnprocessableEntity
+*/
+type CreateCostExportUnprocessableEntity struct {
+	Payload *models.Errors
+}
+
+// IsSuccess returns true when this create cost export unprocessable entity response has a 2xx status code
+func (o *CreateCostExportUnprocessableEntity) IsSuccess() bool {
+	return false
+}
+
+// IsRedirect returns true when this create cost export unprocessable entity response has a 3xx status code
+func (o *CreateCostExportUnprocessableEntity) IsRedirect() bool {
+	return false
+}
+
+// IsClientError returns true when this create cost export unprocessable entity response has a 4xx status code
+func (o *CreateCostExportUnprocessableEntity) IsClientError() bool {
+	return true
+}
+
+// IsServerError returns true when this create cost export unprocessable entity response has a 5xx status code
+func (o *CreateCostExportUnprocessableEntity) IsServerError() bool {
+	return false
+}
+
+// IsCode returns true when this create cost export unprocessable entity response a status code equal to that given
+func (o *CreateCostExportUnprocessableEntity) IsCode(code int) bool {
+	return code == 422
+}
+
+// Code gets the status code for the create cost export unprocessable entity response
+func (o *CreateCostExportUnprocessableEntity) Code() int {
+	return 422
+}
+
+func (o *CreateCostExportUnprocessableEntity) Error() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[POST /costs/data_exports][%d] createCostExportUnprocessableEntity %s", 422, payload)
+}
+
+func (o *CreateCostExportUnprocessableEntity) String() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[POST /costs/data_exports][%d] createCostExportUnprocessableEntity %s", 422, payload)
+}
+
+func (o *CreateCostExportUnprocessableEntity) GetPayload() *models.Errors {
+	return o.Payload
+}
+
+func (o *CreateCostExportUnprocessableEntity) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(models.Errors)
 
